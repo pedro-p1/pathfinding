@@ -1,13 +1,16 @@
 import sqlite3
-import subprocess
 from pathlib import Path
 
-subprocess.run("rm -f ~/dev/pathfinding/src/pathfinding/database.db", shell=True)
-connection = sqlite3.connect(Path(__file__).parent / "database.db")
+db_path = Path(__file__).parent / "database.db"
+db_path.unlink(missing_ok=True)  # start from a clean db; no error if it doesn't exist yet
+
+connection = sqlite3.connect(db_path)
 cursor = connection.cursor()
+# foreign keys are off by default in SQLite and must be enabled per connection.
 cursor.execute("PRAGMA foreign_keys = ON")
 
 def create_access_levels_table():
+    # Roles a user can hold (e.g. admin, picker), referenced by users.access_id.
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS access (
     access_id INTEGER PRIMARY KEY,
@@ -15,6 +18,7 @@ def create_access_levels_table():
     )""")
 
 def create_users_table():
+    # One account per username; access_id must match a row in access.
     cursor.execute("""
     CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY,
@@ -22,4 +26,3 @@ def create_users_table():
     password_hash TEXT NOT NULL,
     access_id INTEGER NOT NULL REFERENCES access(access_id)
     )""")
-    
