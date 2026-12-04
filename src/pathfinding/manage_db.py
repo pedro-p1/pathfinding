@@ -9,6 +9,10 @@ cursor = connection.cursor()
 cursor.execute("PRAGMA foreign_keys = ON")
 
 
-#def add_user():
+def add_user(username, password_hash, access):
+    cursor.execute("INSERT INTO users VALUES (NULL, ?, ?, ?)", (username, password_hash, access))
+    connection.commit()
 
-#create_database()
+def remove_user(id):
+    cursor.execute("DELETE FROM users WHERE id = ?", (id,))
+    connection.commit()

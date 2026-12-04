@@ -30,3 +30,5 @@ username TEXT NOT NULL UNIQUE COLLATE NOCASE,
 password_hash TEXT NOT NULL,
 access_id INTEGER NOT NULL REFERENCES access(access_id)
 )""")
+
+connection.commit()
